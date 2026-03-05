@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 
-import { EventsTable } from '../../../components/admin/EventsTable';
+import { EventTable } from '../../../components/admin/EventTable';
 import { listAdminEvents, type AdminEvent } from '../../../lib/api/admin';
 
 export default function AdminEventsPage() {
@@ -25,15 +25,16 @@ export default function AdminEventsPage() {
   }, []);
 
   return (
-    <main className="container stack">
+    <section className="stack">
       <div className="row" style={{ justifyContent: 'space-between' }}>
-        <h1>Events</h1>
-        <Link className="button" href="/admin/events/new">
-          Create Event
+        <h1>EventsDashboard</h1>
+        <Link className="button" href="/admin/events/create">
+          CreateEventButton
         </Link>
       </div>
+      <div className="card muted">EventFilters</div>
       {error ? <p className="muted">{error}</p> : null}
-      <EventsTable events={events} />
-    </main>
+      <EventTable events={events} />
+    </section>
   );
 }

@@ -8,6 +8,7 @@ export type PublicEvent = {
   title: string;
   eventDate: string;
   hashtag?: string;
+  photoCount: number;
   expiresAt: string;
   uploadEnabled: boolean;
   themeKey: ThemeKey;
@@ -21,6 +22,8 @@ export type PublicPhoto = {
   originalUrl: string;
   thumbUrl: string;
   createdAt: string;
+  uploaderDeviceId?: string;
+  isNew?: boolean;
   status: 'PROCESSING' | 'READY' | 'BLOCKED';
 };
 

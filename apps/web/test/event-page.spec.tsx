@@ -20,11 +20,19 @@ describe('event page components', () => {
           name: 'Generic'
         }}
       >
-        <EventHeader eventDate="2026-03-05" hashtag="#mome" title="Mome Launch" uploadEnabled />
+        <EventHeader
+          eventDate="2026-03-05"
+          hashtag="#mome"
+          onUploadClick={() => undefined}
+          photoCount={4}
+          title="Mome Launch"
+          uploadEnabled
+        />
       </ThemeProvider>
     );
 
     expect(screen.getByText('Mome Launch')).toBeInTheDocument();
     expect(screen.getByText('#mome')).toBeInTheDocument();
+    expect(screen.getByText('Photos: 4')).toBeInTheDocument();
   });
 });

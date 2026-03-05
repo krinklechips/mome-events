@@ -3,9 +3,10 @@
 import { use, useEffect, useMemo, useState } from 'react';
 
 import { EventHeader } from '../../../components/event/EventHeader';
-import { GalleryGrid } from '../../../components/event/GalleryGrid';
+import { GallerySection } from '../../../components/event/GallerySection';
 import { NewBadge } from '../../../components/event/NewBadge';
-import { UploadModal } from '../../../components/event/UploadModal';
+import { PhotoViewerModal } from '../../../components/event/PhotoViewerModal';
+import { UploadSection } from '../../../components/event/UploadSection';
 import { ThemeProvider } from '../../../components/theme/ThemeProvider';
 import { safeStorageGet, safeStorageSet } from '../../../lib/browser-storage';
 import { fetchPublicEvent, fetchPublicPhotos, markSeen, type PublicEvent, type PublicPhoto } from '../../../lib/api/public';
@@ -25,6 +26,8 @@ export default function EventPage({ params }: { params: Promise<{ slug: string }
   const [event, setEvent] = useState<PublicEvent | null>(null);
   const [photos, setPhotos] = useState<PublicPhoto[]>([]);
   const [error, setError] = useState('');
+  const [lastSeenAt, setLastSeenAt] = useState<string | null>(null);
+  const [selectedPhotoIndex, setSelectedPhotoIndex] = useState(-1);
 
   async function loadAll() {
     try {
@@ -36,6 +39,9 @@ export default function EventPage({ params }: { params: Promise<{ slug: string }
       setPhotos(photosResponse.items);
 
       const seenKey = `mome_last_seen_${slug}`;
+      const previousSeen = safeStorageGet(seenKey);
+      setLastSeenAt(previousSeen);
+
       const nowIso = new Date().toISOString();
       await markSeen(slug, deviceId, nowIso);
       safeStorageSet(seenKey, nowIso);
@@ -57,13 +63,11 @@ export default function EventPage({ params }: { params: Promise<{ slug: string }
   }, [slug]);
 
   const newCount = useMemo(() => {
-    const seenKey = `mome_last_seen_${slug}`;
-    const lastSeen = safeStorageGet(seenKey);
-    if (!lastSeen) return 0;
+    if (!lastSeenAt) return 0;
 
-    const lastSeenTime = new Date(lastSeen).getTime();
+    const lastSeenTime = new Date(lastSeenAt).getTime();
     return photos.filter((photo) => new Date(photo.createdAt).getTime() > lastSeenTime).length;
-  }, [photos, slug]);
+  }, [photos, lastSeenAt]);
 
   if (!event) {
     return (
@@ -80,14 +84,42 @@ export default function EventPage({ params }: { params: Promise<{ slug: string }
         <EventHeader
           eventDate={event.eventDate}
           hashtag={event.hashtag}
+          onUploadClick={() => document.getElementById('upload-section')?.scrollIntoView({ behavior: 'smooth' })}
+          photoCount={event.photoCount}
           title={event.title}
           uploadEnabled={event.uploadEnabled}
         />
-        <div className="row">
-          <UploadModal disabled={!event.uploadEnabled} onUploaded={loadAll} slug={event.slug} />
+
+        <section className="row">
           <NewBadge count={newCount} />
+        </section>
+
+        <div id="upload-section">
+          <UploadSection disabled={!event.uploadEnabled} onUploaded={loadAll} slug={event.slug} />
         </div>
-        <GalleryGrid photos={photos} />
+
+        <GallerySection
+          lastSeenAt={lastSeenAt}
+          onLoadMore={async () => {
+            const cursor = photos[photos.length - 1]?.id;
+            if (!cursor) return;
+            const nextPage = await fetchPublicPhotos(slug, cursor);
+            setPhotos((previous) => [...previous, ...nextPage.items]);
+          }}
+          onOpenPhoto={(index) => setSelectedPhotoIndex(index)}
+          photos={photos}
+        />
+
+        <PhotoViewerModal
+          onClose={() => setSelectedPhotoIndex(-1)}
+          onSelect={setSelectedPhotoIndex}
+          photos={photos}
+          selectedIndex={selectedPhotoIndex}
+        />
+
+        <footer className="card muted">
+          Footer: Share this event link with guests and keep uploads open until expiry.
+        </footer>
       </main>
     </ThemeProvider>
   );
