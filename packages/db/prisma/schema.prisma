@@ -1,0 +1,95 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum EventStatus {
+  ACTIVE
+  EXPIRED
+  ARCHIVED
+}
+
+enum PhotoStatus {
+  PROCESSING
+  READY
+  BLOCKED
+  DELETED
+}
+
+model Event {
+  id             String             @id @default(uuid())
+  slug           String             @unique
+  title          String
+  eventDate      DateTime
+  hashtag        String?
+  accentColor    String
+  themeKey       String
+  themeOverrides Json?
+  expiresAt      DateTime
+  status         EventStatus        @default(ACTIVE)
+  settingsJson   Json?
+  createdAt      DateTime           @default(now())
+  updatedAt      DateTime           @updatedAt
+
+  photos         Photo[]
+  deviceStates   DeviceEventState[]
+
+  @@index([expiresAt])
+}
+
+model Photo {
+  id               String      @id @default(uuid())
+  eventId          String
+  uploaderDeviceId String?
+  originalUrl      String
+  displayUrl       String?
+  thumbUrl         String?
+  createdAt        DateTime    @default(now())
+  updatedAt        DateTime    @updatedAt
+  hashPhash        String?
+  hashSha256       String?
+  status           PhotoStatus @default(PROCESSING)
+
+  event Event @relation(fields: [eventId], references: [id], onDelete: Cascade)
+
+  @@index([eventId, createdAt(sort: Desc)])
+}
+
+model Device {
+  id            String             @id
+  firstSeenAt   DateTime           @default(now())
+  lastSeenAt    DateTime           @default(now())
+  userAgent     String?
+  createdAt     DateTime           @default(now())
+  updatedAt     DateTime           @updatedAt
+
+  eventStates   DeviceEventState[]
+}
+
+model DeviceEventState {
+  id           String   @id @default(uuid())
+  deviceId     String
+  eventId      String
+  lastViewedAt DateTime
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  device Device @relation(fields: [deviceId], references: [id], onDelete: Cascade)
+  event  Event  @relation(fields: [eventId], references: [id], onDelete: Cascade)
+
+  @@unique([deviceId, eventId])
+  @@index([eventId])
+}
+
+model Admin {
+  id           String   @id @default(uuid())
+  email        String   @unique
+  passwordHash String
+  role         String   @default("organizer")
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
