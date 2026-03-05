@@ -14,6 +14,7 @@ import {
   getPublicPhotosHandler,
   markDeviceSeenHandler
 } from './modules/events/public-events.handlers';
+import { exportEventPhotosHandler, generateEventQrHandler } from './modules/events/qr-export.handlers';
 import { uploadCompleteHandler, uploadInitHandler } from './modules/uploads/upload.handlers';
 
 export function healthHandler(_req: Request, res: Response) {
@@ -33,6 +34,8 @@ export function buildServer(): Application {
   app.get('/admin/events', listAdminEventsHandler);
   app.get('/admin/events/:id', getAdminEventHandler);
   app.patch('/admin/events/:id', patchAdminEventHandler);
+  app.post('/admin/events/:id/qr', generateEventQrHandler);
+  app.get('/admin/events/:id/export', exportEventPhotosHandler);
   app.get('/e/:slug', getPublicEventHandler);
   app.get('/e/:slug/photos', getPublicPhotosHandler);
   app.post('/e/:slug/upload/init', uploadInitHandler);
