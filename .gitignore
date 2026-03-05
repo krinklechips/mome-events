@@ -1,0 +1,15 @@
+.worktrees/
+worktrees/
+node_modules/
+.pnpm-store/
+.turbo/
+dist/
+build/
+.next/
+coverage/
+.env
+.env.*
+!.env.example
+.DS_Store
+
+.corepack/
