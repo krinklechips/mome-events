@@ -1,12 +1,13 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { use, useEffect, useState } from 'react';
 
 import { ExpiryModal } from '../../../../components/admin/ExpiryModal';
 import { QrModal } from '../../../../components/admin/QrModal';
 import { exportEventPhotos, getAdminEvent, getEventQr, patchAdminEvent } from '../../../../lib/api/admin';
 
-export default function AdminEventDetailPage({ params }: { params: { id: string } }) {
+export default function AdminEventDetailPage({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = use(params);
   const [event, setEvent] = useState<Awaited<ReturnType<typeof getAdminEvent>> | null>(null);
   const [qr, setQr] = useState<{ url: string; pngBase64: string }>();
   const [showQr, setShowQr] = useState(false);
@@ -16,7 +17,7 @@ export default function AdminEventDetailPage({ params }: { params: { id: string 
 
   async function load() {
     try {
-      const loaded = await getAdminEvent(params.id);
+      const loaded = await getAdminEvent(id);
       setEvent(loaded);
       setError('');
     } catch (cause) {
@@ -26,7 +27,7 @@ export default function AdminEventDetailPage({ params }: { params: { id: string 
 
   useEffect(() => {
     load();
-  }, [params.id]);
+  }, [id]);
 
   if (!event) {
     return (
