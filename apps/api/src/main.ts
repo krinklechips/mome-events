@@ -2,6 +2,13 @@ import cookieParser from 'cookie-parser';
 import cors from 'cors';
 import express from 'express';
 import type { Application, Request, Response } from 'express';
+import {
+  adminLoginHandler,
+  createAdminEventHandler,
+  getAdminEventHandler,
+  listAdminEventsHandler,
+  patchAdminEventHandler
+} from './modules/events/admin-events.handlers';
 
 export function healthHandler(_req: Request, res: Response) {
   return res.status(200).json({ status: 'ok' });
@@ -15,6 +22,11 @@ export function buildServer(): Application {
   app.use(cookieParser());
 
   app.get('/health', healthHandler);
+  app.post('/admin/login', adminLoginHandler);
+  app.post('/admin/events', createAdminEventHandler);
+  app.get('/admin/events', listAdminEventsHandler);
+  app.get('/admin/events/:id', getAdminEventHandler);
+  app.patch('/admin/events/:id', patchAdminEventHandler);
 
   return app;
 }
