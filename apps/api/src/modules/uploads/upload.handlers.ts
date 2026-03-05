@@ -3,7 +3,14 @@ import type { Request, Response } from 'express';
 
 import { addPhoto, findEventBySlug } from '../events/event-store';
 
-const MAX_UPLOAD_BYTES = 25 * 1024 * 1024;
+const MAX_UPLOAD_BYTES = 20 * 1024 * 1024;
+const ALLOWED_CONTENT_TYPES = new Set([
+  'image/jpg',
+  'image/jpeg',
+  'image/png',
+  'image/heic',
+  'image/heif'
+]);
 
 function isExpired(expiresAt: string): boolean {
   return new Date(expiresAt).getTime() < Date.now();
@@ -28,8 +35,8 @@ export async function uploadInitHandler(req: Request, res: Response) {
   const contentType = String(req.body?.contentType || '');
   const sizeBytes = Number(req.body?.sizeBytes || 0);
 
-  if (!contentType.startsWith('image/')) {
-    return res.status(400).json({ message: 'Only image uploads are allowed' });
+  if (!ALLOWED_CONTENT_TYPES.has(contentType.toLowerCase())) {
+    return res.status(400).json({ message: 'Unsupported image type' });
   }
 
   if (!Number.isFinite(sizeBytes) || sizeBytes <= 0 || sizeBytes > MAX_UPLOAD_BYTES) {

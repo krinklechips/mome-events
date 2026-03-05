@@ -56,6 +56,44 @@ describe('upload handlers', () => {
     });
   });
 
+  it('rejects unsupported file types', async () => {
+    const event = createEvent({
+      title: 'Type Validation',
+      eventDate: '2026-06-10T00:00:00.000Z',
+      themeKey: ThemeKey.GENERIC
+    });
+
+    const res = makeRes();
+    await uploadInitHandler(
+      {
+        params: { slug: event.slug },
+        body: { filename: 'guest.gif', contentType: 'image/gif', sizeBytes: 1024 }
+      } as never,
+      res as never
+    );
+
+    expect(res.statusCode).toBe(400);
+  });
+
+  it('rejects files larger than 20MB', async () => {
+    const event = createEvent({
+      title: 'Size Validation',
+      eventDate: '2026-06-10T00:00:00.000Z',
+      themeKey: ThemeKey.GENERIC
+    });
+
+    const res = makeRes();
+    await uploadInitHandler(
+      {
+        params: { slug: event.slug },
+        body: { filename: 'large.jpg', contentType: 'image/jpeg', sizeBytes: 21 * 1024 * 1024 }
+      } as never,
+      res as never
+    );
+
+    expect(res.statusCode).toBe(400);
+  });
+
   it('blocks upload init for expired events', async () => {
     const event = createEvent({
       title: 'Expired Event',

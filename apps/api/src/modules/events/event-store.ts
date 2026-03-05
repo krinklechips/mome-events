@@ -136,6 +136,10 @@ export function listAllEventPhotos(eventId: string): PhotoRecord[] {
   return photos.filter((photo) => photo.eventId === eventId);
 }
 
+export function countEventPhotos(eventId: string): number {
+  return photos.filter((photo) => photo.eventId === eventId).length;
+}
+
 export function setDeviceLastViewed(eventId: string, deviceId: string, viewedAt: string) {
   const existing = deviceStates.find((state) => state.eventId === eventId && state.deviceId === deviceId);
   if (existing) {

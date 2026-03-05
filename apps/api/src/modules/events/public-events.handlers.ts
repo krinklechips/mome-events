@@ -2,6 +2,7 @@ import type { Request, Response } from 'express';
 
 import { resolveTheme } from '@mome/shared';
 import {
+  countEventPhotos,
   findEventBySlug,
   getDeviceLastViewed,
   listEventPhotos,
@@ -32,6 +33,7 @@ export async function getPublicEventHandler(req: Request, res: Response) {
     title: event.title,
     eventDate: event.eventDate,
     hashtag: event.hashtag,
+    photoCount: countEventPhotos(event.id),
     expiresAt: event.expiresAt,
     uploadEnabled: uploadEnabled(event.expiresAt),
     themeKey: event.themeKey,

@@ -55,6 +55,7 @@ describe('public event + gallery + seen', () => {
       slug: event.slug,
       themeKey: ThemeKey.BIRTHDAY,
       uploadEnabled: true,
+      photoCount: 0,
       effectiveTheme: expect.objectContaining({ key: ThemeKey.BIRTHDAY })
     });
   });
