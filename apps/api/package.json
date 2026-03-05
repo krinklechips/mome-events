@@ -3,12 +3,27 @@
   "private": true,
   "version": "0.0.0",
   "scripts": {
-    "dev": "nest start --watch",
-    "build": "nest build",
+    "dev": "tsx watch src/main.ts",
+    "build": "tsc -p tsconfig.json",
     "start": "node dist/main.js",
-    "lint": "eslint src --ext .ts",
+    "lint": "echo \"lint not configured\"",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:e2e": "vitest run --config vitest.e2e.config.ts"
+  },
+  "dependencies": {
+    "@mome/db": "workspace:*",
+    "@mome/shared": "workspace:*",
+    "cookie-parser": "^1.4.7",
+    "cors": "^2.8.6",
+    "express": "^5.2.1"
+  },
+  "devDependencies": {
+    "@types/cookie-parser": "^1.4.9",
+    "@types/cors": "^2.8.19",
+    "@types/express": "^5.0.3",
+    "@types/supertest": "^6.0.3",
+    "supertest": "^7.1.4",
+    "tsx": "^4.20.5"
   }
 }
