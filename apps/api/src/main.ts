@@ -9,6 +9,11 @@ import {
   listAdminEventsHandler,
   patchAdminEventHandler
 } from './modules/events/admin-events.handlers';
+import {
+  getPublicEventHandler,
+  getPublicPhotosHandler,
+  markDeviceSeenHandler
+} from './modules/events/public-events.handlers';
 
 export function healthHandler(_req: Request, res: Response) {
   return res.status(200).json({ status: 'ok' });
@@ -27,6 +32,9 @@ export function buildServer(): Application {
   app.get('/admin/events', listAdminEventsHandler);
   app.get('/admin/events/:id', getAdminEventHandler);
   app.patch('/admin/events/:id', patchAdminEventHandler);
+  app.get('/e/:slug', getPublicEventHandler);
+  app.get('/e/:slug/photos', getPublicPhotosHandler);
+  app.post('/e/:slug/device/seen', markDeviceSeenHandler);
 
   return app;
 }
