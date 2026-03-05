@@ -14,6 +14,7 @@ import {
   getPublicPhotosHandler,
   markDeviceSeenHandler
 } from './modules/events/public-events.handlers';
+import { uploadCompleteHandler, uploadInitHandler } from './modules/uploads/upload.handlers';
 
 export function healthHandler(_req: Request, res: Response) {
   return res.status(200).json({ status: 'ok' });
@@ -34,6 +35,8 @@ export function buildServer(): Application {
   app.patch('/admin/events/:id', patchAdminEventHandler);
   app.get('/e/:slug', getPublicEventHandler);
   app.get('/e/:slug/photos', getPublicPhotosHandler);
+  app.post('/e/:slug/upload/init', uploadInitHandler);
+  app.post('/e/:slug/upload/complete', uploadCompleteHandler);
   app.post('/e/:slug/device/seen', markDeviceSeenHandler);
 
   return app;

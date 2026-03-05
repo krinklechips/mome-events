@@ -21,6 +21,7 @@ export type PhotoRecord = {
   originalUrl: string;
   thumbUrl: string;
   createdAt: string;
+  status: 'PROCESSING' | 'READY' | 'BLOCKED';
 };
 
 type DeviceEventState = {
@@ -102,13 +103,15 @@ export function addPhoto(input: {
   originalUrl: string;
   thumbUrl: string;
   createdAt?: string;
+  status?: 'PROCESSING' | 'READY' | 'BLOCKED';
 }): PhotoRecord {
   const record: PhotoRecord = {
     id: randomUUID(),
     eventId: input.eventId,
     originalUrl: input.originalUrl,
     thumbUrl: input.thumbUrl,
-    createdAt: input.createdAt || new Date().toISOString()
+    createdAt: input.createdAt || new Date().toISOString(),
+    status: input.status || 'READY'
   };
 
   photos.push(record);
