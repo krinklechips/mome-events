@@ -100,9 +100,9 @@ export function UploadSection({
   return (
     <section className="card stack">
       <div className="row" style={{ justifyContent: 'space-between' }}>
-        <h3 style={{ margin: 0 }}>UploadSection</h3>
+        <h3 style={{ margin: 0 }}>Share your photos</h3>
         <button className="button" disabled={disabled} onClick={() => inputRef.current?.click()} type="button">
-          UploadButton
+          Upload Photos
         </button>
       </div>
 
@@ -112,7 +112,7 @@ export function UploadSection({
         onDrop={onDrop}
         style={{ borderStyle: 'dashed', textAlign: 'center' }}
       >
-        UploadDropZone: drag and drop files here
+        Drag photos here or tap to browse
       </div>
 
       <input
@@ -127,7 +127,7 @@ export function UploadSection({
       />
 
       <div className="stack">
-        <h4 style={{ margin: 0 }}>UploadProgressList</h4>
+        <h4 style={{ margin: 0 }}>Upload Progress</h4>
         {items.map((item) => (
           <div className="row" key={item.name} style={{ justifyContent: 'space-between' }}>
             <span>{item.name}</span>
@@ -139,10 +139,10 @@ export function UploadSection({
       </div>
 
       <p className="muted" style={{ margin: 0 }}>
-        UploadStatusMessages: {status || `Active uploads: ${activeCount}`}
+        {status || `Active uploads: ${activeCount}`}
       </p>
       <p className="muted" style={{ margin: 0 }}>
-        Constraints: max 20MB, jpg/jpeg/png/heic, max simultaneous 10.
+        Max 20MB per photo. Supported: JPG, JPEG, PNG, HEIC. Up to 10 files at once.
       </p>
     </section>
   );

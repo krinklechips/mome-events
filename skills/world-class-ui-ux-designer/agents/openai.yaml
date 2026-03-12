@@ -1,0 +1,4 @@
+interface:
+  display_name: "World-Class UI/UX Designer"
+  short_description: "Design elite, production-grade product interfaces."
+  default_prompt: "Use $world-class-ui-ux-designer to design a production-grade UI with clear hierarchy and polished interactions."

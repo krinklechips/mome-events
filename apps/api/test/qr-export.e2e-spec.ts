@@ -35,7 +35,7 @@ describe('qr and export handlers', () => {
     const event = createEvent({
       title: 'QR Event',
       eventDate: '2026-06-10T00:00:00.000Z',
-      themeKey: ThemeKey.GENERIC
+      themeKey: ThemeKey.MINIMAL
     });
 
     const res = makeRes();
@@ -53,7 +53,7 @@ describe('qr and export handlers', () => {
     const event = createEvent({
       title: 'Export Event',
       eventDate: '2026-06-10T00:00:00.000Z',
-      themeKey: ThemeKey.GENERIC
+      themeKey: ThemeKey.MINIMAL
     });
 
     addPhoto({

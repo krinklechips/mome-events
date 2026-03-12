@@ -15,6 +15,8 @@ export type PublicEvent = {
   themeOverrides?: ThemeOverrides;
   effectiveTheme: ThemePreset;
   lastViewedAt?: string;
+  likeCount?: number;
+  likedByDevice?: boolean;
 };
 
 export type PublicPhoto = {
@@ -25,6 +27,13 @@ export type PublicPhoto = {
   uploaderDeviceId?: string;
   isNew?: boolean;
   status: 'PROCESSING' | 'READY' | 'BLOCKED';
+};
+
+export type PublicComment = {
+  id: string;
+  authorName: string;
+  message: string;
+  createdAt: string;
 };
 
 export async function fetchPublicEvent(slug: string, deviceId?: string): Promise<PublicEvent> {
@@ -88,4 +97,46 @@ export async function markSeen(slug: string, deviceId: string, lastViewedAt: str
     },
     body: JSON.stringify({ lastViewedAt })
   });
+}
+
+export async function fetchPublicComments(slug: string): Promise<{ items: PublicComment[] }> {
+  const response = await fetch(`${API_BASE_URL}/e/${slug}/comments`, { cache: 'no-store' });
+  if (!response.ok) {
+    throw new Error(`Failed to fetch comments (${response.status})`);
+  }
+  return response.json();
+}
+
+export async function createPublicComment(slug: string, input: { deviceId: string; authorName?: string; message: string }) {
+  const response = await fetch(`${API_BASE_URL}/e/${slug}/comments`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'x-device-id': input.deviceId
+    },
+    body: JSON.stringify(input)
+  });
+
+  if (!response.ok) {
+    throw new Error(`Failed to post comment (${response.status})`);
+  }
+
+  return response.json() as Promise<PublicComment>;
+}
+
+export async function togglePublicLike(slug: string, deviceId: string): Promise<{ liked: boolean; likeCount: number }> {
+  const response = await fetch(`${API_BASE_URL}/e/${slug}/reactions/like`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'x-device-id': deviceId
+    },
+    body: JSON.stringify({ deviceId })
+  });
+
+  if (!response.ok) {
+    throw new Error(`Failed to toggle like (${response.status})`);
+  }
+
+  return response.json();
 }

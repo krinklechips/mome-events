@@ -35,7 +35,7 @@ describe('upload handlers', () => {
     const event = createEvent({
       title: 'Upload Event',
       eventDate: '2026-06-10T00:00:00.000Z',
-      themeKey: ThemeKey.GENERIC
+      themeKey: ThemeKey.MINIMAL
     });
 
     const res = makeRes();
@@ -60,7 +60,7 @@ describe('upload handlers', () => {
     const event = createEvent({
       title: 'Type Validation',
       eventDate: '2026-06-10T00:00:00.000Z',
-      themeKey: ThemeKey.GENERIC
+      themeKey: ThemeKey.MINIMAL
     });
 
     const res = makeRes();
@@ -79,7 +79,7 @@ describe('upload handlers', () => {
     const event = createEvent({
       title: 'Size Validation',
       eventDate: '2026-06-10T00:00:00.000Z',
-      themeKey: ThemeKey.GENERIC
+      themeKey: ThemeKey.MINIMAL
     });
 
     const res = makeRes();
@@ -98,7 +98,7 @@ describe('upload handlers', () => {
     const event = createEvent({
       title: 'Expired Event',
       eventDate: '2026-06-10T00:00:00.000Z',
-      themeKey: ThemeKey.GENERIC,
+      themeKey: ThemeKey.MINIMAL,
       expiresAt: '2025-01-01T00:00:00.000Z'
     });
 
@@ -119,7 +119,7 @@ describe('upload handlers', () => {
     const event = createEvent({
       title: 'Complete Upload',
       eventDate: '2026-06-10T00:00:00.000Z',
-      themeKey: ThemeKey.GENERIC
+      themeKey: ThemeKey.MINIMAL
     });
 
     const initRes = makeRes();

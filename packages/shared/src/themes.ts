@@ -1,140 +1,233 @@
 export enum ThemeKey {
-  WEDDING = 'WEDDING',
-  BIRTHDAY = 'BIRTHDAY',
-  CORPORATE = 'CORPORATE',
-  GRADUATION = 'GRADUATION',
-  BABY_SHOWER = 'BABY_SHOWER',
-  GENERIC = 'GENERIC'
+  MINIMAL = 'MINIMAL',
+  RETRO_GYM = 'RETRO_GYM',
+  NEON_PARTY = 'NEON_PARTY',
+  WEDDING_ELEGANT = 'WEDDING_ELEGANT',
+  YOUTH_POP = 'YOUTH_POP'
 }
 
 export type ThemePalette = {
-  bg: string;
+  background: string;
   surface: string;
-  text: string;
-  mutedText: string;
+  primary: string;
   accent: string;
+  secondaryAccent: string;
+  textPrimary: string;
+  textSecondary: string;
+  divider: string;
 };
 
-export type ThemeFonts = {
+export type TypographyStyle = {
   heading: string;
   body: string;
 };
 
-export type HeaderStyle = 'classic' | 'centered' | 'split';
-export type PatternToken = 'none' | 'subtleDots' | 'softWaves';
+export type DecorativeStyle = {
+  heroStyle: 'clean' | 'paper-grain' | 'neon-glow' | 'soft-gradient' | 'pastel-pattern';
+  backgroundStyle: string;
+  texture: 'none' | 'grain' | 'glow' | 'floral' | 'confetti';
+};
+
+export type AnimationStyle = {
+  preset: 'minimal' | 'punchy' | 'playful';
+  sectionEnterMs: number;
+  hoverMs: number;
+};
 
 export type ThemePreset = {
   key: ThemeKey;
   name: string;
   palette: ThemePalette;
-  fonts: ThemeFonts;
-  headerStyle: HeaderStyle;
-  pattern: PatternToken;
+  typography: TypographyStyle;
+  decorativeStyle: DecorativeStyle;
+  animationStyle: AnimationStyle;
 };
 
 export type ThemeOverrides = {
   accentColor?: string;
+  secondaryAccentColor?: string;
+  backgroundStyle?: string;
+  decorativeOverlayEnabled?: boolean;
+};
+
+const LEGACY_THEME_ALIASES: Record<string, ThemeKey> = {
+  GENERIC: ThemeKey.MINIMAL,
+  CORPORATE: ThemeKey.MINIMAL,
+  WEDDING: ThemeKey.WEDDING_ELEGANT,
+  BIRTHDAY: ThemeKey.YOUTH_POP,
+  BABY_SHOWER: ThemeKey.YOUTH_POP,
+  GRADUATION: ThemeKey.YOUTH_POP
 };
 
 export const THEME_PRESETS: Record<ThemeKey, ThemePreset> = {
-  [ThemeKey.WEDDING]: {
-    key: ThemeKey.WEDDING,
-    name: 'Wedding',
+  [ThemeKey.MINIMAL]: {
+    key: ThemeKey.MINIMAL,
+    name: 'Minimal',
     palette: {
-      bg: '#f7f3ef',
-      surface: '#ffffff',
-      text: '#2b1a1d',
-      mutedText: '#7b6567',
-      accent: '#8f3f4a'
+      background: '#ffffff',
+      surface: '#f5f5f7',
+      primary: '#1d1d1f',
+      accent: '#0071e3',
+      secondaryAccent: '#4da3ff',
+      textPrimary: '#1d1d1f',
+      textSecondary: '#6e6e73',
+      divider: '#d2d2d7'
     },
-    fonts: { heading: 'display-serif', body: 'clean-sans' },
-    headerStyle: 'centered',
-    pattern: 'softWaves'
+    typography: {
+      heading: "'Avenir Next', 'Segoe UI', sans-serif",
+      body: "'Avenir Next', 'Segoe UI', sans-serif"
+    },
+    decorativeStyle: {
+      heroStyle: 'clean',
+      backgroundStyle: 'solid-clean',
+      texture: 'none'
+    },
+    animationStyle: {
+      preset: 'minimal',
+      sectionEnterMs: 320,
+      hoverMs: 200
+    }
   },
-  [ThemeKey.BIRTHDAY]: {
-    key: ThemeKey.BIRTHDAY,
-    name: 'Birthday',
+  [ThemeKey.RETRO_GYM]: {
+    key: ThemeKey.RETRO_GYM,
+    name: 'Retro Gym',
     palette: {
-      bg: '#fff7ed',
-      surface: '#ffffff',
-      text: '#2b2118',
-      mutedText: '#7a6650',
-      accent: '#d97706'
+      background: '#f4e8d5',
+      surface: '#fff8e8',
+      primary: '#2a2a2a',
+      accent: '#c0392b',
+      secondaryAccent: '#d35400',
+      textPrimary: '#2a2a2a',
+      textSecondary: '#6b4f3f',
+      divider: '#d7c2a5'
     },
-    fonts: { heading: 'rounded-sans', body: 'clean-sans' },
-    headerStyle: 'classic',
-    pattern: 'subtleDots'
+    typography: {
+      heading: "'Rockwell', 'Roboto Slab', serif",
+      body: "'Avenir Next', 'Segoe UI', sans-serif"
+    },
+    decorativeStyle: {
+      heroStyle: 'paper-grain',
+      backgroundStyle: 'grain-paper',
+      texture: 'grain'
+    },
+    animationStyle: {
+      preset: 'punchy',
+      sectionEnterMs: 420,
+      hoverMs: 220
+    }
   },
-  [ThemeKey.CORPORATE]: {
-    key: ThemeKey.CORPORATE,
-    name: 'Corporate',
+  [ThemeKey.NEON_PARTY]: {
+    key: ThemeKey.NEON_PARTY,
+    name: 'Neon Party',
     palette: {
-      bg: '#f5f7fa',
-      surface: '#ffffff',
-      text: '#10243e',
-      mutedText: '#5b6f85',
-      accent: '#1d4ed8'
+      background: '#0d0d0d',
+      surface: '#141414',
+      primary: '#ffffff',
+      accent: '#ff2bd6',
+      secondaryAccent: '#00e5ff',
+      textPrimary: '#ffffff',
+      textSecondary: '#cfcfd2',
+      divider: '#2b2b2f'
     },
-    fonts: { heading: 'modern-sans', body: 'modern-sans' },
-    headerStyle: 'split',
-    pattern: 'none'
+    typography: {
+      heading: "'Bebas Neue', 'Arial Narrow', sans-serif",
+      body: "'Inter', 'Segoe UI', sans-serif"
+    },
+    decorativeStyle: {
+      heroStyle: 'neon-glow',
+      backgroundStyle: 'dark-glow-gradient',
+      texture: 'glow'
+    },
+    animationStyle: {
+      preset: 'punchy',
+      sectionEnterMs: 420,
+      hoverMs: 200
+    }
   },
-  [ThemeKey.GRADUATION]: {
-    key: ThemeKey.GRADUATION,
-    name: 'Graduation',
+  [ThemeKey.WEDDING_ELEGANT]: {
+    key: ThemeKey.WEDDING_ELEGANT,
+    name: 'Wedding Elegant',
     palette: {
-      bg: '#f8f6ef',
+      background: '#faf6f2',
       surface: '#ffffff',
-      text: '#1f2332',
-      mutedText: '#656b83',
-      accent: '#7c3aed'
+      primary: '#2d2d2d',
+      accent: '#d4a373',
+      secondaryAccent: '#e9c9a9',
+      textPrimary: '#2d2d2d',
+      textSecondary: '#6e6257',
+      divider: '#eadfce'
     },
-    fonts: { heading: 'display-serif', body: 'clean-sans' },
-    headerStyle: 'classic',
-    pattern: 'softWaves'
+    typography: {
+      heading: "'Playfair Display', Georgia, serif",
+      body: "'Lato', 'Segoe UI', sans-serif"
+    },
+    decorativeStyle: {
+      heroStyle: 'soft-gradient',
+      backgroundStyle: 'floral-soft-gradient',
+      texture: 'floral'
+    },
+    animationStyle: {
+      preset: 'minimal',
+      sectionEnterMs: 360,
+      hoverMs: 220
+    }
   },
-  [ThemeKey.BABY_SHOWER]: {
-    key: ThemeKey.BABY_SHOWER,
-    name: 'Baby Shower',
+  [ThemeKey.YOUTH_POP]: {
+    key: ThemeKey.YOUTH_POP,
+    name: 'Youth Pop',
     palette: {
-      bg: '#fef6fb',
+      background: '#fff9fb',
       surface: '#ffffff',
-      text: '#3a2a38',
-      mutedText: '#8a7487',
-      accent: '#ec4899'
+      primary: '#1d1d1f',
+      accent: '#ff5ea8',
+      secondaryAccent: '#ffd166',
+      textPrimary: '#1d1d1f',
+      textSecondary: '#6a5f66',
+      divider: '#f3d7e7'
     },
-    fonts: { heading: 'rounded-sans', body: 'clean-sans' },
-    headerStyle: 'centered',
-    pattern: 'subtleDots'
-  },
-  [ThemeKey.GENERIC]: {
-    key: ThemeKey.GENERIC,
-    name: 'Generic',
-    palette: {
-      bg: '#ece6db',
-      surface: '#ffffff',
-      text: '#2a1a1a',
-      mutedText: '#6e5c5c',
-      accent: '#5e0b11'
+    typography: {
+      heading: "'Poppins', 'Avenir Next', sans-serif",
+      body: "'Poppins', 'Avenir Next', sans-serif"
     },
-    fonts: { heading: 'clean-sans', body: 'clean-sans' },
-    headerStyle: 'classic',
-    pattern: 'none'
+    decorativeStyle: {
+      heroStyle: 'pastel-pattern',
+      backgroundStyle: 'confetti-pastel',
+      texture: 'confetti'
+    },
+    animationStyle: {
+      preset: 'playful',
+      sectionEnterMs: 380,
+      hoverMs: 200
+    }
   }
 };
 
-export function resolveTheme(themeKey: ThemeKey, overrides?: ThemeOverrides): ThemePreset {
-  const preset = THEME_PRESETS[themeKey] ?? THEME_PRESETS[ThemeKey.GENERIC];
-
-  if (!overrides?.accentColor) {
-    return preset;
+function normalizeThemeKey(themeKey: ThemeKey | string): ThemeKey {
+  if ((Object.values(ThemeKey) as string[]).includes(themeKey)) {
+    return themeKey as ThemeKey;
   }
+
+  return LEGACY_THEME_ALIASES[themeKey] ?? ThemeKey.MINIMAL;
+}
+
+export function resolveTheme(themeKey: ThemeKey | string, overrides?: ThemeOverrides): ThemePreset {
+  const normalizedKey = normalizeThemeKey(themeKey);
+  const preset = THEME_PRESETS[normalizedKey] ?? THEME_PRESETS[ThemeKey.MINIMAL];
 
   return {
     ...preset,
     palette: {
       ...preset.palette,
-      accent: overrides.accentColor
+      accent: overrides?.accentColor ?? preset.palette.accent,
+      secondaryAccent: overrides?.secondaryAccentColor ?? preset.palette.secondaryAccent
+    },
+    decorativeStyle: {
+      ...preset.decorativeStyle,
+      backgroundStyle: overrides?.backgroundStyle ?? preset.decorativeStyle.backgroundStyle,
+      texture:
+        overrides?.decorativeOverlayEnabled === false
+          ? 'none'
+          : preset.decorativeStyle.texture
     }
   };
 }

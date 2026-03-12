@@ -1,0 +1,4 @@
+interface:
+  display_name: "UI Design System Guardian"
+  short_description: "Prevent CSS drift and enforce one UI style system."
+  default_prompt: "Use $ui-design-system-guardian before editing global styles, Tailwind config, or UI components to enforce design tokens and avoid duplicate style systems."

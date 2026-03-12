@@ -39,7 +39,7 @@ describe('public event + gallery + seen', () => {
     const event = createEvent({
       title: 'Guest Flow Event',
       eventDate: '2026-06-10T00:00:00.000Z',
-      themeKey: ThemeKey.BIRTHDAY,
+      themeKey: ThemeKey.YOUTH_POP,
       accentColor: '#ec4899'
     });
 
@@ -53,10 +53,10 @@ describe('public event + gallery + seen', () => {
     expect(res.statusCode).toBe(200);
     expect(res.body).toMatchObject({
       slug: event.slug,
-      themeKey: ThemeKey.BIRTHDAY,
+      themeKey: ThemeKey.YOUTH_POP,
       uploadEnabled: true,
       photoCount: 0,
-      effectiveTheme: expect.objectContaining({ key: ThemeKey.BIRTHDAY })
+      effectiveTheme: expect.objectContaining({ key: ThemeKey.YOUTH_POP })
     });
   });
 
@@ -64,7 +64,7 @@ describe('public event + gallery + seen', () => {
     const event = createEvent({
       title: 'Photo Paging',
       eventDate: '2026-06-10T00:00:00.000Z',
-      themeKey: ThemeKey.GENERIC
+      themeKey: ThemeKey.MINIMAL
     });
 
     addPhoto({
@@ -104,7 +104,7 @@ describe('public event + gallery + seen', () => {
     const event = createEvent({
       title: 'Seen Marker',
       eventDate: '2026-06-10T00:00:00.000Z',
-      themeKey: ThemeKey.GENERIC
+      themeKey: ThemeKey.MINIMAL
     });
 
     const seenRes = makeRes();

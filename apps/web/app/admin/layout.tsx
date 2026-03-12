@@ -1,18 +1,21 @@
 import type { ReactNode } from 'react';
 
 import { AdminSidebar } from '../../components/admin/AdminSidebar';
+import { AdminTopHeroBar } from '../../components/admin/AdminTopHeroBar';
+import { AdminThemeProvider } from '../../components/theme/AdminThemeProvider';
 
 export default function AdminLayout({ children }: { children: ReactNode }) {
   return (
-    <main className="container stack">
-      <div className="card row" style={{ justifyContent: 'space-between' }}>
-        <strong>TopBar</strong>
-        <span className="muted">Admin Interface</span>
-      </div>
-      <div className="row" style={{ alignItems: 'flex-start' }}>
+    <AdminThemeProvider>
+      <div className="admin-app-shell">
         <AdminSidebar />
-        <section style={{ flex: 1 }}>{children}</section>
+        <div className="admin-main-shell">
+          <AdminTopHeroBar />
+          <main className="stack admin-shell">
+            <section className="admin-content">{children}</section>
+          </main>
+        </div>
       </div>
-    </main>
+    </AdminThemeProvider>
   );
 }

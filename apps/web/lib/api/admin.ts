@@ -15,6 +15,14 @@ export type AdminEvent = {
   themeOverrides?: ThemeOverrides;
 };
 
+export type AdminEventComment = {
+  id: string;
+  deviceId: string;
+  authorName: string;
+  message: string;
+  createdAt: string;
+};
+
 export async function adminLogin(email: string, password: string) {
   const response = await fetch(`${API_BASE_URL}/admin/login`, {
     method: 'POST',
@@ -79,4 +87,10 @@ export async function exportEventPhotos(id: string) {
   const response = await fetch(`${API_BASE_URL}/admin/events/${id}/export`, { cache: 'no-store' });
   if (!response.ok) throw new Error('Failed to export');
   return response.json() as Promise<{ files: string[]; count: number }>;
+}
+
+export async function listAdminEventComments(id: string) {
+  const response = await fetch(`${API_BASE_URL}/admin/events/${id}/comments`, { cache: 'no-store' });
+  if (!response.ok) throw new Error('Failed to load comments');
+  return response.json() as Promise<{ items: AdminEventComment[] }>;
 }

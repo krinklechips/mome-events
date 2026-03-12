@@ -1,0 +1,4 @@
+interface:
+  display_name: "UI Design Critic"
+  short_description: "Review and improve UI before implementation."
+  default_prompt: "Use $ui-design-critic to critique a proposed UI layout before generating code."

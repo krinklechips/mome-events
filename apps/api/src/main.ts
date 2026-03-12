@@ -6,13 +6,18 @@ import {
   adminLoginHandler,
   createAdminEventHandler,
   getAdminEventHandler,
+  listAdminEventCommentsHandler,
   listAdminEventsHandler,
   patchAdminEventHandler
 } from './modules/events/admin-events.handlers';
+import { ensureDemoEventSeed } from './modules/events/event-store';
 import {
+  createPublicCommentHandler,
   getPublicEventHandler,
+  getPublicCommentsHandler,
   getPublicPhotosHandler,
-  markDeviceSeenHandler
+  markDeviceSeenHandler,
+  togglePublicLikeHandler
 } from './modules/events/public-events.handlers';
 import { exportEventPhotosHandler, generateEventQrHandler } from './modules/events/qr-export.handlers';
 import { uploadCompleteHandler, uploadInitHandler } from './modules/uploads/upload.handlers';
@@ -23,6 +28,7 @@ export function healthHandler(_req: Request, res: Response) {
 
 export function buildServer(): Application {
   const app = express();
+  ensureDemoEventSeed();
 
   app.use(cors());
   app.use(express.json());
@@ -33,11 +39,15 @@ export function buildServer(): Application {
   app.post('/admin/events', createAdminEventHandler);
   app.get('/admin/events', listAdminEventsHandler);
   app.get('/admin/events/:id', getAdminEventHandler);
+  app.get('/admin/events/:id/comments', listAdminEventCommentsHandler);
   app.patch('/admin/events/:id', patchAdminEventHandler);
   app.post('/admin/events/:id/qr', generateEventQrHandler);
   app.get('/admin/events/:id/export', exportEventPhotosHandler);
   app.get('/e/:slug', getPublicEventHandler);
   app.get('/e/:slug/photos', getPublicPhotosHandler);
+  app.get('/e/:slug/comments', getPublicCommentsHandler);
+  app.post('/e/:slug/comments', createPublicCommentHandler);
+  app.post('/e/:slug/reactions/like', togglePublicLikeHandler);
   app.post('/e/:slug/upload/init', uploadInitHandler);
   app.post('/e/:slug/upload/complete', uploadCompleteHandler);
   app.post('/e/:slug/device/seen', markDeviceSeenHandler);

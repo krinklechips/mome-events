@@ -24,15 +24,33 @@ export type PhotoRecord = {
   status: 'PROCESSING' | 'READY' | 'BLOCKED';
 };
 
+export type CommentRecord = {
+  id: string;
+  eventId: string;
+  deviceId: string;
+  authorName: string;
+  message: string;
+  createdAt: string;
+};
+
 type DeviceEventState = {
   deviceId: string;
   eventId: string;
   lastViewedAt: string;
 };
 
+type EventLikeState = {
+  eventId: string;
+  deviceId: string;
+  likedAt: string;
+};
+
 const events: EventRecord[] = [];
 const photos: PhotoRecord[] = [];
 const deviceStates: DeviceEventState[] = [];
+const comments: CommentRecord[] = [];
+const likes: EventLikeState[] = [];
+const DEMO_EVENT_SLUG = 'demo-wedding-user-app';
 
 function defaultExpiryISO(now: Date): string {
   const expiry = new Date(now);
@@ -44,6 +62,8 @@ export function resetStore() {
   events.splice(0, events.length);
   photos.splice(0, photos.length);
   deviceStates.splice(0, deviceStates.length);
+  comments.splice(0, comments.length);
+  likes.splice(0, likes.length);
 }
 
 export function createEvent(input: {
@@ -54,11 +74,13 @@ export function createEvent(input: {
   themeKey: ThemeKey;
   themeOverrides?: { accentColor?: string };
   expiresAt?: string;
+  slug?: string;
+  createdAt?: string;
 }): EventRecord {
-  const now = new Date();
+  const now = input.createdAt ? new Date(input.createdAt) : new Date();
   const record: EventRecord = {
     id: randomUUID(),
-    slug: randomBytes(8).toString('hex'),
+    slug: input.slug || randomBytes(8).toString('hex'),
     title: input.title,
     eventDate: input.eventDate,
     hashtag: input.hashtag,
@@ -66,7 +88,7 @@ export function createEvent(input: {
     themeKey: input.themeKey,
     themeOverrides: input.themeOverrides,
     expiresAt: input.expiresAt || defaultExpiryISO(now),
-    createdAt: now.toISOString()
+    createdAt: input.createdAt || now.toISOString()
   };
   events.push(record);
   return record;
@@ -158,4 +180,110 @@ export function setDeviceLastViewed(eventId: string, deviceId: string, viewedAt:
 
 export function getDeviceLastViewed(eventId: string, deviceId: string): string | undefined {
   return deviceStates.find((state) => state.eventId === eventId && state.deviceId === deviceId)?.lastViewedAt;
+}
+
+export function addEventComment(input: {
+  eventId: string;
+  deviceId: string;
+  authorName: string;
+  message: string;
+}): CommentRecord {
+  const record: CommentRecord = {
+    id: randomUUID(),
+    eventId: input.eventId,
+    deviceId: input.deviceId,
+    authorName: input.authorName,
+    message: input.message,
+    createdAt: new Date().toISOString()
+  };
+
+  comments.push(record);
+  return record;
+}
+
+export function listEventComments(eventId: string, limit = 50): CommentRecord[] {
+  return comments
+    .filter((comment) => comment.eventId === eventId)
+    .sort((left, right) => new Date(right.createdAt).getTime() - new Date(left.createdAt).getTime())
+    .slice(0, limit);
+}
+
+export function toggleEventLike(eventId: string, deviceId: string): { liked: boolean; likeCount: number } {
+  const existingIndex = likes.findIndex((like) => like.eventId === eventId && like.deviceId === deviceId);
+  if (existingIndex >= 0) {
+    likes.splice(existingIndex, 1);
+    return { liked: false, likeCount: countEventLikes(eventId) };
+  }
+
+  likes.push({
+    eventId,
+    deviceId,
+    likedAt: new Date().toISOString()
+  });
+  return { liked: true, likeCount: countEventLikes(eventId) };
+}
+
+export function countEventLikes(eventId: string): number {
+  return likes.filter((like) => like.eventId === eventId).length;
+}
+
+export function hasDeviceLikedEvent(eventId: string, deviceId: string): boolean {
+  return likes.some((like) => like.eventId === eventId && like.deviceId === deviceId);
+}
+
+export function ensureDemoEventSeed() {
+  if (process.env.NODE_ENV === 'test') {
+    return;
+  }
+
+  const existing = findEventBySlug(DEMO_EVENT_SLUG);
+  if (existing) {
+    return existing;
+  }
+
+  const demoEvent = createEvent({
+    slug: DEMO_EVENT_SLUG,
+    title: 'Emma & James Wedding',
+    eventDate: '2026-06-15T16:00:00.000Z',
+    hashtag: '#EmmaJamesForever',
+    accentColor: '#c04f79',
+    themeKey: 'WEDDING_ELEGANT',
+    expiresAt: '2027-06-30T00:00:00.000Z',
+    createdAt: '2026-03-01T10:00:00.000Z'
+  });
+
+  const demoPhotos = [
+    'https://images.unsplash.com/photo-1621797005674-48e0150206da?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&q=80&w=1200',
+    'https://images.unsplash.com/photo-1602969975150-24262038bbcb?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&q=80&w=1200',
+    'https://images.unsplash.com/photo-1696271026740-4c0c1a367f03?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&q=80&w=1200',
+    'https://images.unsplash.com/photo-1760669348993-54637f59b59e?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&q=80&w=1200',
+    'https://images.unsplash.com/photo-1603983856087-c175061451de?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&q=80&w=1200',
+    'https://images.unsplash.com/photo-1765084379367-096c126cb3ad?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&q=80&w=1200'
+  ];
+
+  demoPhotos.forEach((url, index) => {
+    addPhoto({
+      eventId: demoEvent.id,
+      originalUrl: url,
+      thumbUrl: url,
+      createdAt: new Date(Date.UTC(2026, 2, 1 + index, 12, 0, 0)).toISOString()
+    });
+  });
+
+  const demoComments = [
+    { name: 'Angelina', message: 'Wishing you both a lifetime of joy and love.' },
+    { name: 'Grace Lim', message: 'So happy for you both. Congratulations!' },
+    { name: 'Wo Chee Seng', message: 'Blessings for a beautiful marriage ahead.' }
+  ];
+
+  demoComments.forEach((comment) => {
+    addEventComment({
+      eventId: demoEvent.id,
+      deviceId: `demo-${comment.name.toLowerCase().replace(/\s+/g, '-')}`,
+      authorName: comment.name,
+      message: comment.message
+    });
+  });
+
+  return demoEvent;
 }

@@ -9,6 +9,9 @@ export default function HomePage() {
         <Link className="button" href="/admin/events">
           Admin Dashboard
         </Link>
+        <Link className="button secondary" href="/e/preview-wedding">
+          Customer Preview
+        </Link>
       </div>
     </main>
   );
